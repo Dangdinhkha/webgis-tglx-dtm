@@ -101,6 +101,8 @@ def utm2ll(x, y):
     return [round(math.degrees(lon), 5), round(math.degrees(lat), 5)]
 
 def main():
+    try: sys.stdout.reconfigure(encoding='utf-8')
+    except Exception: pass
     enc = 'utf-8'
     if os.path.exists(BASE + '.cpg'):
         e = open(BASE + '.cpg').read().strip().lower()

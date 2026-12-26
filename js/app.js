@@ -263,10 +263,37 @@
   });
   V.tieuvung_group = L.layerGroup([V.tieuvung, tvLabels]);
 
-  // Tiêu vùng ĐBSCL (11 tiểu vùng DN_01 – DN_11, chưa có thông số RR11)
+  // Tiêu vùng ĐBSCL: 120 tiểu vùng phân theo nhóm ngọt (N) – lợ (L) – mặn (M)
+  var TV120_COL = {N1: '#c6dbef', N2: '#6baed6', N3: '#2171b5', N4: '#08306b', L1: '#d9f0a3', L2: '#addd8e', L3: '#78c679', L4: '#31a354', L5: '#006837', M1: '#fdd0a2', M2: '#fd8d3c', M3: '#d94801'};
+  var TV120_LOAI = {N: 'Vùng ngọt', L: 'Vùng lợ (chuyển tiếp)', M: 'Vùng mặn'};
+  V.tv120 = L.geoJSON(D.tieu_vung_120 || {features: []}, {
+    renderer: canvasPolys,
+    style: function (f) { return {color: '#333', weight: 0.8, fillColor: TV120_COL[f.properties.nhom] || '#ccc', fillOpacity: 0.55}; },
+    onEachFeature: function (f, l) {
+      var p = f.properties;
+      l.bindTooltip(esc(p.ten) + ' · nhóm ' + esc(p.nhom), {sticky: true});
+      l.bindPopup(function () {
+        return '<h4>' + esc(p.ten) + '</h4>' + table([
+          ['Mã tiểu vùng', p.ma], ['Nhóm', p.nhom], ['Loại vùng', p.loai], ['Tỷ lệ nhóm', p.tyle_nhom !== null && p.tyle_nhom !== undefined ? p.tyle_nhom + '%' : null],
+          ['Diện tích', fmt(p.dt_km2, 1) + ' km²'], ['Tỉnh (trước sáp nhập)', p.tinh_cu], ['Tỉnh (sau sáp nhập 2025)', p.tinh_moi]
+        ], SRC.du_an + ' – PhanVung_120/TieuVung_120_UTM48N.shp (chuyển UTM 48N → WGS 84, đơn giản hóa 25 m)') + queryHtml(l.getBounds().getCenter());
+      }, {maxWidth: 360});
+      l.on('mouseover', function () { l.setStyle({weight: 2.2, color: '#000'}); });
+      l.on('mouseout', function () { V.tv120.resetStyle(l); });
+    }
+  });
+  var tv120Labels = L.layerGroup();
+  (D.tieu_vung_120 ? D.tieu_vung_120.features : []).forEach(function (f) {
+    var p = f.properties; if (p.lbl_lat === null || p.lbl_lon === null) return;
+    L.marker([p.lbl_lat, p.lbl_lon], {interactive: false, pane: 'pts', icon: L.divIcon({className: 'lbl tv120', html: '<span>' + p.ma + '</span>', iconSize: [30, 14], iconAnchor: [15, 7]})}).addTo(tv120Labels);
+  });
+  V.tv120_group = L.layerGroup([V.tv120, tv120Labels]);
+  var tv120Legend = {}; ['N1', 'N2', 'N3', 'N4', 'L1', 'L2', 'L3', 'L4', 'L5', 'M1', 'M2', 'M3'].forEach(function (k) { tv120Legend[k] = [k + ' – ' + TV120_LOAI[k[0]], TV120_COL[k]]; });
+
+  // Tiêu vùng Đồng Nai (11 tiểu vùng DN_01 – DN_11, chưa có thông số RR11)
   var TV2_COL = ['#8dd3c7', '#ffffb3', '#bebada', '#fb8072', '#80b1d3', '#fdb462', '#b3de69', '#fccde5', '#bc80bd', '#ccebc5', '#ffed6f'];
   var tv2Col = function (p) { var n = parseInt(String(p.MA_GIS).replace(/\D/g, ''), 10) || 1; return TV2_COL[(n - 1) % TV2_COL.length]; };
-  V.tv_dbscl = L.geoJSON(D.tieu_vung_dbscl || {features: []}, {
+  V.tv_dbscl = L.geoJSON(D.tieu_vung_dongnai || {features: []}, {
     renderer: canvasPolys,
     style: function (f) { return {color: '#00441b', weight: 1.6, fillColor: tv2Col(f.properties), fillOpacity: 0.4}; },
     onEachFeature: function (f, l) {
@@ -289,7 +316,7 @@
     L.marker(c, {interactive: false, pane: 'pts', icon: L.divIcon({className: 'lbl tv2', html: '<span>' + esc(l.feature.properties.MA_GIS) + '</span>', iconSize: [80, 16], iconAnchor: [40, 8]})}).addTo(tv2Labels);
   });
   V.tv_dbscl_group = L.layerGroup([V.tv_dbscl, tv2Labels]);
-  var tv2Legend = {}; (D.tieu_vung_dbscl ? D.tieu_vung_dbscl.features : []).forEach(function (f, i) { tv2Legend[i] = [f.properties.MA_GIS + ' (' + fmt(f.properties.AREA_GIS, 0) + ' km²)', tv2Col(f.properties)]; });
+  var tv2Legend = {}; (D.tieu_vung_dongnai ? D.tieu_vung_dongnai.features : []).forEach(function (f, i) { tv2Legend[i] = [f.properties.MA_GIS + ' (' + fmt(f.properties.AREA_GIS, 0) + ' km²)', tv2Col(f.properties)]; });
 
   // Giao thông
   var roadStyle = {'Cao tốc': {color: '#67000d', weight: 4.2}, 'Quốc lộ': {color: '#ef3b2c', weight: 2.4}, 'Đường tỉnh / trục chính': {color: '#f0a32f', weight: 1.6}};
@@ -328,6 +355,7 @@
     V.tram_mk.eachLayer(function (m) { if (z >= 5) m.openTooltip(); else m.closeTooltip(); });
     tvLabels.eachLayer(function (m) { var el = m.getElement(); if (el) el.style.display = z >= 7 ? '' : 'none'; });
     tv2Labels.eachLayer(function (m) { var el = m.getElement(); if (el) el.style.display = z >= 7 ? '' : 'none'; });
+    tv120Labels.eachLayer(function (m) { var el = m.getElement(); if (el) el.style.display = z >= 9 ? '' : 'none'; });
   }
   map.on('zoomend viewreset', updateLabels);
 
@@ -343,7 +371,8 @@
     {id: 'tram2', group: 'tv', name: 'Trạm thủy văn cấp I – III (31 trạm)', layer: V.tram2, on: false, src: SRC.du_an + ' – TramTV_2', legend: {type: 'html', title: 'Trạm thủy văn theo cấp', html: '<div class="row"><span style="width:12px;height:12px;background:#ffd400;border:1.5px solid #222;transform:rotate(45deg);display:inline-block"></span> Cấp I (lớn) → cấp III (nhỏ)</div>'}},
     {id: 'tram_mk', group: 'mk', name: 'Trạm thủy văn chính dòng Mê Công (8 trạm)', layer: V.tram_mk, on: true, src: SRC.du_an + ' – Tram TV_MK_map.TAB', legend: {type: 'html', title: 'Trạm thủy văn dòng chính Mê Công', html: '<div class="row"><span style="width:12px;height:12px;border-radius:50%;background:#08519c;border:2px solid #fff;box-shadow:0 0 0 1.5px #08519c;display:inline-block"></span> Trạm MRC (mực nước, lưu lượng)</div>'}},
     {id: 'dap_tn', group: 'mk', name: 'Đập thủy điện lưu vực Mê Công (22 đập)', layer: V.dap_tn, on: false, src: 'OpenStreetMap / Overture Maps; MRC', legend: {type: 'html', title: 'Đập thủy điện lưu vực Mê Công', html: '<div class="row"><span style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #b2182b;display:inline-block"></span> Dòng chính (Lan Thương – Mê Công)</div><div class="row"><span style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #e08214;display:inline-block"></span> Sông nhánh</div><div class="note">Kích thước theo công suất: &lt; 300, 300 – 1.000, ≥ 1.000 MW</div>'}},
-    {id: 'tv_dbscl', group: 'pvt', name: 'Tiêu vùng ĐBSCL (11 tiểu vùng DN_01 – DN_11)', layer: V.tv_dbscl_group, on: false, src: SRC.du_an + ' – TieuVung_DongNai_11TV_HOAN_CHINH_v5 (UTM 48N)', legend: {type: 'classes', title: 'Tiêu vùng ĐBSCL', classes: tv2Legend, note: 'Các tiểu vùng chưa có thông số mô hình RR11 (NAM). Bấm vào vùng để xem diện tích.'}},
+    {id: 'tv120', group: 'pvt', name: 'Tiêu vùng ĐBSCL (120 tiểu vùng: ngọt – lợ – mặn)', layer: V.tv120_group, on: false, src: SRC.du_an + ' – PhanVung_120/TieuVung_120_UTM48N', legend: {type: 'classes', title: 'Tiêu vùng ĐBSCL theo nhóm', classes: tv120Legend, note: 'Số trên bản đồ là mã tiểu vùng (1 – 120), hiện từ zoom 9. Bấm vào tiểu vùng để xem tỉnh, diện tích và giá trị raster.'}},
+    {id: 'tv_dongnai', group: 'pvt', name: 'Tiêu vùng Đồng Nai (11 tiểu vùng DN_01 – DN_11)', layer: V.tv_dbscl_group, on: false, src: SRC.du_an + ' – TieuVung_DongNai_11TV_HOAN_CHINH_v5 (UTM 48N)', legend: {type: 'classes', title: 'Tiêu vùng Đồng Nai', classes: tv2Legend, note: 'Các tiểu vùng chưa có thông số mô hình RR11 (NAM). Bấm vào vùng để xem diện tích.'}},
     {id: 'tieuvung', group: 'pvt', name: 'Phân vùng tiêu – tiểu lưu vực NAM Biển Hồ – Kratie (17 vùng)', layer: V.tieuvung_group, on: false, src: SRC.du_an + ' – TieuVung_BienHo_Kratie_HOAN_CHINH_v5 (UTM 48N)', legend: {type: 'classes', title: 'Phân vùng tiêu Biển Hồ – Kratie (so sánh diện tích GIS với RR11)', classes: TV_STATUS, note: 'Viền tím: ranh tiểu lưu vực. Bấm vào vùng để xem thông số NAM. Sai lệch = (diện tích GIS − diện tích RR11) / diện tích RR11.'}},
     {id: 'cong', group: 'ct', name: 'Cống lớn, cống ngăn mặn – ngăn triều, âu thuyền, đập', layer: V.cong, on: true, src: 'Danh mục tổng hợp + OpenStreetMap (Overpass, 02/12/2026)', legend: {type: 'html', title: 'Công trình thủy lợi', html: Object.keys(CT_STYLE).filter(function (k) { return k !== 'cong_nho'; }).map(function (k) { return '<div class="row"><span style="width:10px;height:10px;background:' + CT_STYLE[k][1] + ';border:1.5px solid #222;display:inline-block"></span> ' + CT_STYLE[k][0] + '</div>'; }).join('') + '<div class="note">Vị trí ghi “gần đúng” là suy ra từ hợp lưu sông, cần đối chiếu hồ sơ công trình.</div>'}},
     {id: 'cong_nho', group: 'ct', name: 'Cống nhỏ trên đường giao thông (OSM)', layer: V.cong_nho, on: false, src: SRC.overture, legend: {type: 'html', title: 'Công trình thủy lợi', html: '<div class="row"><span style="width:9px;height:9px;background:#fdb863;border:1.5px solid #222;display:inline-block"></span> Cống trên đường giao thông</div>'}},
@@ -493,7 +522,8 @@
   addIdx(D.cong_trinh, 'ten', 'Công trình', function (p) { return p.tinh || ''; });
   addIdx(D.dap_thuong_nguon, 'ten', 'Đập thủy điện', function (p) { return p.quoc_gia; });
   addIdx(D.tram_mekong, 'ten', 'Trạm Mê Công', function (p) { return p.quoc_gia; });
-  if (D.tieu_vung_dbscl) addIdx(D.tieu_vung_dbscl, 'MA_GIS', 'Tiêu vùng ĐBSCL');
+  if (D.tieu_vung_dongnai) addIdx(D.tieu_vung_dongnai, 'MA_GIS', 'Tiêu vùng Đồng Nai');
+  if (D.tieu_vung_120) addIdx(D.tieu_vung_120, 'ten', 'Tiêu vùng ĐBSCL', function (p) { return 'nhóm ' + p.nhom + ' · ' + (p.tinh_moi || ''); });
   if (D.tieu_vung) { addIdx(D.tieu_vung, 'MA_GIS', 'Vùng tiêu', function (p) { return p.NAME_RR11; }); addIdx(D.tieu_vung, 'NAME_RR11', 'Vùng tiêu', function (p) { return p.MA_GIS; }); }
   var qi = document.getElementById('q'), qr = document.getElementById('qres'), hl = null;
   qi.oninput = function () {
