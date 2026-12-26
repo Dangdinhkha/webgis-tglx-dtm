@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGIS Tứ giác Long Xuyên – Đồng Tháp Mười</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="topbar">
+  <button id="btnPanel" title="Ẩn/hiện bảng lớp">☰</button>
+  <div class="title">
+    <h1>WebGIS thủy văn vùng Tứ giác Long Xuyên và Đồng Tháp Mười</h1>
+    <div class="sub">Dự án KC08 – Đồng bằng sông Cửu Long · Địa hình · Thảm phủ · Ngập lũ · Mạng lưới sông và trạm quan trắc</div>
+  </div>
+  <button id="btnInfo">Nguồn dữ liệu &amp; phương pháp</button>
+</header>
+<div id="wrap">
+  <aside id="panel">
+    <div class="search">
+      <input id="q" type="search" placeholder="Tìm xã/phường, trạm, sông, địa danh…" autocomplete="off">
+      <ul id="qres"></ul>
+    </div>
+    <div id="layers"></div>
+    <div id="regionBox"></div>
+  </aside>
+  <main id="map"></main>
+  <aside id="legend"><h3>Chú giải</h3><div id="legendBody"></div></aside>
+</div>
+<div id="coords"></div>
+<div id="modal" class="hidden"><div class="card"><button class="close">×</button><div id="modalBody"></div></div></div>
+
+<script src="lib/leaflet.js"></script>
+<script src="data/vung_nghien_cuu.js"></script>
+<script src="data/tinh.js"></script>
+<script src="data/xa.js"></script>
+<script src="data/luu_vuc.js"></script>
+<script src="data/song_chinh.js"></script>
+<script src="data/kenh_osm.js"></script>
+<script src="data/tram_kttv.js"></script>
+<script src="data/tram_tv_cap.js"></script>
+<script src="data/giao_thong.js"></script>
+<script src="data/dia_danh_dothi.js"></script>
+<script src="data/nui.js"></script>
+<script src="data/bao_ton.js"></script>
+<script src="data/thong_ke.js"></script>
+<script src="data/luoi_truy_van.js"></script>
+<script src="js/config.js"></script>
+<script src="js/about.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
