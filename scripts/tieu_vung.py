@@ -8,9 +8,10 @@ import struct, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.dirname(HERE)
 SRCDIR = os.path.dirname(WEB)
-BASE = os.path.join(SRCDIR, 'TieuVung_BienHo_Kratie_HOAN_CHINH_v5_UTM48N')
-NAME = 'tieu_vung'
+# Cách dùng: python tieu_vung.py [dung_sai_m] [ten_shapefile_khong_duoi] [ten_lop_dau_ra]
 TOL = float(sys.argv[1]) if len(sys.argv) > 1 else 40.0   # m, Douglas–Peucker
+BASE = os.path.join(SRCDIR, sys.argv[2] if len(sys.argv) > 2 else 'TieuVung_BienHo_Kratie_HOAN_CHINH_v5_UTM48N')
+NAME = sys.argv[3] if len(sys.argv) > 3 else 'tieu_vung'
 
 # ---------- DBF ----------
 def read_dbf(path, enc):

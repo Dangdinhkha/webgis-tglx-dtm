@@ -20,6 +20,7 @@ Nếu trình duyệt chặn tệp cục bộ, chạy trong thư mục này: `pyt
 - Thủy văn: mạng lưới sông dự án (tên đã chuyển TCVN3 → Unicode), kênh rạch có tên (OSM), 193 trạm KTTV/mặn, 31 trạm thủy văn cấp I–III.
 - Công trình thủy lợi ĐBSCL (cập nhật 02/12/2026): cống lớn ngăn mặn – kiểm soát lũ, cống ngăn triều, âu thuyền, đập (danh mục + OSM), cống trên đường giao thông.
 - Lưu vực Mê Công: 8 trạm thủy văn dòng chính (Tram TV_MK_map.TAB), 22 đập thủy điện; phân vùng tiêu (17 tiểu lưu vực NAM/RR11 Biển Hồ – Kratie, `TieuVung_BienHo_Kratie_HOAN_CHINH_v5_UTM48N.shp`, chuyển bằng `scripts/tieu_vung.py`).
+- Tiêu vùng ĐBSCL: 11 tiểu vùng DN_01 – DN_11 (`TieuVung_DongNai_11TV_HOAN_CHINH_v5_UTM48N.shp`; `python scripts/tieu_vung.py 30 TieuVung_DongNai_11TV_HOAN_CHINH_v5_UTM48N tieu_vung_dbscl`).
 - Nhãn tên sông, kênh dọc tuyến; kênh rạch OSM toàn ĐBSCL.
 - Giao thông và địa danh (Overture Maps 2026-11-18, gốc OSM): cao tốc, quốc lộ, đường tỉnh; đô thị; núi; khu bảo tồn.
 - Địa hình: Copernicus GLO-30 (tô màu + bóng địa hình), phân 6 cấp.

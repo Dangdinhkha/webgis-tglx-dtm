@@ -71,6 +71,7 @@ var GROUPS = [
   {id: 'rg', name: 'Ranh giới'},
   {id: 'tv', name: 'Thủy văn và trạm quan trắc'},
   {id: 'ct', name: 'Công trình thủy lợi ĐBSCL'},
+  {id: 'pvt', name: 'Phân vùng tiêu (mô hình NAM)'},
   {id: 'mk', name: 'Lưu vực sông Mê Công'},
   {id: 'gt', name: 'Giao thông và địa danh'},
   {id: 'dh', name: 'Địa hình'},
